@@ -1,0 +1,62 @@
+partdown 2
+part "Lid" {
+  material "PETG V-0" (density: 0.00129 g/mm3)
+  color "#b9cbbd"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PC-FR V-0" (density: 0.00122 g/mm3)
+  // Flat lid, comes off only with a screwdriver
+  sketch plan on xy(21.4) { p = rect(248, 68.8, center: [124, 0], corner: 4) }
+  plate = extrude(plan, 2.6)
+  // Strips that reach inside: they stiffen the lid and cover the gap
+  sketch lips_plan on xy(21.4) {
+    r0 = rect(98, 1.2, center: [63, 31])
+    r1 = rect(102, 1.2, center: [182, 31])
+    r2 = rect(98, 1.2, center: [63, -31])
+    r3 = rect(102, 1.2, center: [182, -31])
+  }
+  lips = extrude(lips_plan, 2.4, down: true)
+  // Ribs above the fuse holders, 0.7 mm clearance
+  sketch fuse_ribs_plan on xy(21.4) {
+    r0 = rect(2.2, 14, center: [65, -12])
+    r1 = rect(2.2, 14, center: [65, 13])
+    r2 = rect(2.2, 14, center: [98.6, -12])
+    r3 = rect(2.2, 14, center: [98.6, 13])
+  }
+  fuse_ribs = extrude(fuse_ribs_plan, 8.7, down: true)
+  // Ribs above the lever connectors, with a 5.6 mm gap for the negative wire
+  sketch nest_ribs_plan on xy(21.4) {
+    r0 = rect(2.2, 27, center: [24.3, 10.5])
+    r1 = rect(2.2, 9.9, center: [189.3, -19.55])
+    r2 = rect(2.2, 11, center: [189.3, -3.5])
+  }
+  nest_ribs = extrude(nest_ribs_plan, 8.7, down: true)
+  sketch splice_rib_plan on xy(21.4) {
+    r0 = rect(2.2, 5.2, center: [145.7, -25.8])
+    r1 = rect(2.2, 5.2, center: [145.7, -2.6])
+  }
+  splice_rib = extrude(splice_rib_plan, 8.4, down: true)
+  screw_seats = hole(plate.top, at: [[6, 28], [6, -28], [121.5, 28], [121.5, -28], [242, 28], [242, -28]], d: 3.4, countersink_d: 6.8)
+  rim = chamfer(edges(plate.top, plate), 0.6)
+  sketch words on plate.top {
+    w0 = text("INPUT", height: 5, font: bold, at: [27, -13], align: center)
+    w1 = text("+", height: 9, font: bold, at: [24.3, 7], align: center)
+    w2 = text("−", height: 9, font: bold, at: [189.3, -14], align: center)
+    w3 = text("1: 5 A", height: 5.5, font: bold, at: [65, -16.5], align: center)
+    w4 = text("2: 5 A", height: 5.5, font: bold, at: [65, 12.5], align: center)
+    w5 = text("PCB: 1 A", height: 5.5, font: bold, at: [98.6, 12.5], align: center)
+    w6 = text("24 V DC", height: 9, font: bold, at: [168, 14], align: center)
+    w7 = text("DO NOT USE", height: 4, font: bold, at: [81.8, 2], align: center)
+    w8 = text("LARGER FUSES", height: 4, font: bold, at: [81.8, -6], align: center)
+    w9 = text("NEVER CONNECT MAINS", height: 6, font: bold, at: [168, 2], align: center)
+    w10 = text("1", height: 7, font: bold, at: [238, -18], align: center)
+    w11 = text("2", height: 7, font: bold, at: [238, -5], align: center)
+    w12 = text("DATA", height: 4.8, font: bold, at: [234, 16.2], align: center)
+    w13 = text("24 V + / −", height: 5, font: bold, at: [27, -21], align: center)
+  }
+  lettering = cut(words, depth: 0.6)
+  // Author's signature
+  sketch signature_plan on plate.top { s = import("signature.svg", at: [138, -17]) }
+  signature = cut(signature_plan, depth: 0.6)
+  frame print_bed = place(plate.top, at: [124, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
