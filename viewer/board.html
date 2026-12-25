@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LED controller board</title>
+<meta name="claude:search" content="Interactive 3D model of an ESP32-C3 LED strip controller board with its 24 V, 5 V, data and ground paths.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--mat:#1d5f96;--deep:#0e3557;--line:#2f6d9f;--ink:#fff;--soft:#cfe2f1;--sel:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100vh;height:100dvh}
+.stage{position:relative;overflow:hidden;background:var(--mat)}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;left:28px;top:22px;pointer-events:none;max-width:440px}
+h1{font:800 44px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+header p{margin:0;color:#eaf4fc}
+.bar{position:absolute;left:28px;right:28px;bottom:22px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.bar div{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 16px/1.2 "Sofia Sans",system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer}
+.bar button{min-height:44px;padding:0 15px;background:var(--deep);border-radius:4px;display:flex;align-items:center;gap:9px}
+.bar button:hover{background:#164a77}
+.bar button[aria-pressed=true]{background:#fff;color:#0b2a45}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+aside{background:var(--deep);overflow-y:auto;padding:24px 24px 32px}
+#note{min-height:176px;padding-bottom:18px}
+h2{font:700 27px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+#note p{margin:0 0 8px;color:var(--soft)}
+#note p.do{color:#fff;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li button{width:100%;min-height:46px;padding:8px 10px;margin:0 -10px;width:calc(100% + 20px);background:none;border-top:1px solid var(--line);display:grid;grid-template-columns:42px 1fr;text-align:left;align-items:baseline}
+li button:hover{background:#164a77}
+li b{font-weight:700}
+li span span{color:var(--soft);font-weight:400;display:block;font-size:14.5px}
+li button[aria-pressed=true]{background:var(--sel);color:#0b2a45;border-color:var(--sel)}
+li button[aria-pressed=true] span span{color:#0b2a45}
+li button.on:not([aria-pressed=true]) b{color:var(--sel)}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags div{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:14.5px;line-height:1.2;padding:4px 8px;border-radius:3px;background:var(--deep);will-change:transform}
+#tags div.hot{background:var(--sel);color:#0b2a45}
+#tags div.volt{background:#fff;color:#0b2a45;font-weight:700}
+#tags div::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:var(--h,0px);background:#ffffffb0}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:0 24px;text-align:center}
+@media(max-width:900px){
+ main{display:block;height:auto}
+ .stage{height:auto;overflow:visible}
+ #view{position:relative;height:58vh;height:58svh;overflow:hidden}
+ header{left:16px;right:16px;top:16px;max-width:none}h1{font-size:34px}
+ .bar{position:static;padding:12px 16px 16px;gap:8px}.bar button{padding:0 12px}
+ aside{padding:20px 16px 32px}#note{min-height:0}
+}
+@media(min-width:901px){#view{position:absolute;inset:0}}
+</style></head><body>
+<main>
+<section class="stage" aria-label="3D model of the board">
+ <a href="board.pl.html" style="position:absolute;right:16px;top:18px;z-index:5;color:#fff;font-weight:600">Polski</a><div id="view"><canvas id="c" tabindex="0" aria-label="3D model. Arrow keys turn the board."></canvas><div id="tags" aria-hidden="true"></div><div id="load">Loading the board model</div></div>
+ <header><h1>LED controller board</h1><p>79 × 25 mm. Drag to turn. Click a part to see what it does.</p></header>
+ <div class="bar">
+  <div id="routes" role="group" aria-label="Show a path"></div>
+  <div id="views" role="group" aria-label="View"></div>
+ </div>
+</section>
+<aside><div id="note" aria-live="polite"></div><ul id="list"></ul></aside>
+</main>
+<script src="board-model.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- treść ---------- */
+// lift: o ile mm część unosi się po rozłożeniu
+const PARTS={
+ U1:{n:'ESP32-C3 SuperMini',s:'ESP32',t:'the brain, with Wi-Fi',d:'It runs WLED. It is fed 5 V, but its signal is only 3.3 V.',do:'USB socket facing off the board, 5V pin at the 5V label.',lift:16},
+ U2:{n:'74AHCT125',s:'Level shifter',t:'raises data from 3.3 V to 5 V',d:'It takes the weak ESP32 signal and sends the same one, only stronger, so the strip reads it reliably.',do:'Notch towards the ESP32.',lift:13},
+ PS1:{n:'TSR 1-2450',s:'5 V converter',t:'makes 5 V from 24 V',d:'It powers the ESP32 and the level shifter. The LED strip takes no current from it.',do:'Pin 1 on the D1 side.',lift:15},
+ D1:{n:'1N5819 diode',s:'Diode D1',t:'reverse polarity protection',d:'It passes current one way only. If 24 V is connected backwards, the board should simply stay off.',do:'Diode stripe at the letter K.',lift:9},
+ D2:{n:'1N5819 diode',s:'Diode D2',t:'isolates USB power',d:'When you plug in USB, power from the computer does not reach the rest of the board.',do:'Diode stripe at the letter K.',lift:9},
+ C1:{n:'100 µF 50 V capacitor',s:'Capacitor C1',t:'smooths the 24 V',d:'A small reserve that evens out short voltage dips.',do:'Longer leg (plus) at the + sign. Fitted backwards it can burst.',lift:15},
+ C2:{n:'100 nF capacitor',s:'Capacitor C2',t:'filters noise at U2',d:'It sits next to the level shifter and removes small noise from the 5 V.',do:'Either way round.',lift:9},
+ R1:{n:'330 Ω resistor',s:'Resistor R1',t:'protects the data output',d:'Damps signal reflections in the cable to the strip.',do:'Either way round. Bands: orange, orange, brown.',lift:9},
+ J1:{n:'24 V terminal',s:'24 V input',t:'power for the board',d:'24 V from the supply enters here through a 1 A fuse.',do:'+24V and GND as labelled. Wire openings facing off the board.',lift:12},
+ J2:{n:'Data terminal',s:'Strip output',t:'data and ground to the strip',d:'The signal and ground leave here. The strip plus goes separately, through the fuses in the box.',do:'DANE (data) and GND as labelled. Wire openings facing off the board.',lift:12},
+ J3:{n:'Two SW pins',s:'Button',t:'a button, if you want one',d:'Shorting the pins switches the light on and off. Everything works without it.',do:'Can be left empty.',lift:9}};
+// w: punkty na płytce w mm z projektu; wartość po odcinku mówi, przez jaką część płynie
+const P=(...a)=>a.map(([x,z])=>[x-139.5,z-92.5]);
+const ROUTES={
+ v24:{b:'24 V',c:'#ff4b3e',nets:['/24V_IN','/24V_P'],parts:['J1','D1','C1','PS1'],h:'24 V path',d:'It enters at J1, passes diode D1 and capacitor C1, and ends at the converter.',e:'Beyond it there is only 5 V on the board.',
+  legs:[{r:.62,p:P([173.4,101.7],[161.84,101.7],[160.4,101.26])},{r:.62,over:4.4,p:P([160.4,101.26],[160.4,91.1])},{r:.62,p:P([160.4,91.1],[158.8,89.5],[154.2,89.5],[154.2,95.8],[153,97])}],marks:[['24 V',167.5,101.7]]},
+ v5:{b:'5 V',c:'#ff9a1f',nets:['+5V','5V_ESP'],parts:['PS1','C2','U2','D2','U1'],h:'5 V path',d:'From the converter, 5 V goes to two places: the level shifter, and through diode D2 to the 5V pin of the ESP32.',e:'The ESP32 lowers it to 3.3 V by itself.',
+  legs:[{r:.55,p:P([147.92,97],[146.72,95.8],[141.16,95.8],[141.16,101.9])},{r:.55,over:4.4,p:P([141.16,101.9],[131,101.9])},{r:.55,p:P([131,101.9],[129.4,103.5],[102.1,103.5],[101.1,102.5],[101.1,86.89],[103.11,84.88])},{r:.55,solo:1,p:P([141.16,95.8],[133.45,95.8],[133,96.25],[132.55,95.8],[128.9,95.8],[127.9,94.8],[127.9,87.4],[130,85.63])}],marks:[['5 V',115,103.5]]},
+ dane:{b:'Data',c:'#7dffb0',nets:['/DATA_3V3','/DATA_5V','/DATA_OUT'],parts:['U1','U2','R1','J2'],h:'Data path',d:'The ESP32 sends a 3.3 V signal (small dots). U2 raises it to 5 V (large dots), and it goes through the resistor to the strip.',e:'The 5V pin only takes power in. Data leaves pin 4 and is 3.3 V at most.',
+  legs:[{r:.36,p:P([110.73,84.88],[110.73,82.5],[111.73,81.5],[134.08,81.5],[135.08,82.5],[135.08,85.63])},{r:.36,over:6.2,r2:.78,p:P([135.08,85.63],[137.62,85.63])},{r:.78,p:P([137.62,85.63],[137.62,83.3],[138.42,82.5],[144,82.5])},{r:.78,over:4.6,p:P([144,82.5],[154.16,82.5])},{r:.78,p:P([154.16,82.5],[170.58,82.5],[173.4,85.32])}],marks:[['3,3 V',121,81.5],['5 V',163,82.5]]},
+ gnd:{b:'Ground',c:'#8fc4ff',nets:[],zone:1,parts:['J1','J2','J3','C1','C2','PS1','U1','U2'],h:'Ground (GND)',d:'The large copper area underneath. The supply, board and strip must share it.',e:'Without a common ground the strip cannot read the data.',legs:[],marks:[]}};
+const VIEWS={bok:'Side',gora:'Top',spod:'Bottom',rozloz:'Exploded'};
+const HELLO='<h2>What is on the board</h2><p>11 parts. Pick one from the list or show where power and data flow.</p><p>Real parts may have other colours, depending on the maker.</p>';
+
+/* ---------- scena ---------- */
+const canvas=$('c'),view=$('view');
+let R;try{R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})}catch(e){$('load').textContent='This browser cannot show the 3D model. Part descriptions are next to it.'}
+if(R)Promise.race([document.fonts.load('700 20px "Sofia Sans"','0 mm V'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(start);
+function start(){
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,5,900);scene.background=new T.Color('#1d5f96');
+const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.03).texture;
+const sun=new T.DirectionalLight('#fff4e2',2.6);sun.position.set(-45,95,-50);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=5;sun.shadow.normalBias=.06;
+Object.assign(sun.shadow.camera,{left:-75,right:75,top:60,bottom:-60,near:10,far:260});scene.add(sun);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=!calm;ctl.dampingFactor=.09;ctl.enablePan=false;ctl.maxPolarAngle=1.42;ctl.minDistance=50;ctl.maxDistance=420;ctl.listenToKeyEvents(canvas);
+const fixKeys=e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!k)return;e.preventDefault();const o=cam.position.clone().sub(ctl.target),s=new T.Spherical().setFromVector3(o);s.theta+=k[0];s.phi=Math.min(1.42,Math.max(.02,s.phi+k[1]));cam.position.copy(ctl.target).add(o.setFromSpherical(s));dirty()};
+ctl.stopListenToKeyEvents();canvas.addEventListener('keydown',fixKeys);
+const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
+function tex(w,h,draw,k=16){const e=document.createElement('canvas');e.width=w*k;e.height=h*k;const g=e.getContext('2d');g.scale(k,k);draw(g,w,h);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+function text(g,s,x,y,z,c='#fff',a='center',w=700){g.fillStyle=c;g.font=`${w} ${z}px "Sofia Sans",Arial,sans-serif`;g.textAlign=a;g.textBaseline='middle';g.fillText(s,x,y)}
+
+/* mata z podziałką w prawdziwej skali */
+{const W=240,H=160,t=tex(W,H,g=>{g.fillStyle='#1f659f';g.fillRect(0,0,W,H);
+  for(let x=0;x<=W;x+=5){g.fillStyle=x%10?'#ffffff14':'#ffffff2e';g.fillRect(x-.08,0,.16,H)}
+  for(let y=0;y<=H;y+=5){g.fillStyle=y%10?'#ffffff14':'#ffffff2e';g.fillRect(0,y-.08,W,.16)}
+  // linijka pod płytką: 0 równo z lewą krawędzią
+  const x0=W/2-39.5,y0=H/2+22;for(let m=0;m<=79;m++){const l=m%10?m%5?1.4:2.2:3.4;g.fillStyle='#fff';g.fillRect(x0+m-.09,y0,.18,l);if(m%10==0)text(g,m||'0 mm',x0+m,y0+5.4,2.7)}
+ },12);
+ const m=new T.Mesh(new T.PlaneGeometry(W,H),std('#fff',{map:t,roughness:.93,envMapIntensity:.55}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m);
+ const o=new T.Mesh(new T.PlaneGeometry(3000,3000),std('#1f659f',{roughness:.93,envMapIntensity:.55}));o.rotation.x=-Math.PI/2;o.position.y=-.1;o.receiveShadow=true;scene.add(o);
+ scene.fog=new T.Fog('#1d5f96',330,800)}
+
+/* płytka z KiCada */
+const rig=new T.Group(),G={},base=new T.Group();scene.add(rig);rig.add(base);
+const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const LOOK={0:['#17181a',.5],1:['#d9a93a',.28,1],2:['#d5d7d8',.24,1],3:['#c8671f',.42],4:['#d8b98a',.55],5:['#dfe1df',.5],6:['#2f9a52',.48],7:['#d5d7d8',.26,1],8:['#1d4fa3',.36],9:['#ccd2d6',.3,.9],10:['#b3261d',.42],11:['#e6e9ea',.42,.55],12:['#f7f9f5',.7],17:['#f7f9f5',.7],13:['#04482a',.5],14:['#04482a',.5],15:['#b9a662',.7]};
+for(const p of MODEL.parts){
+ const q=new Int16Array(bin(p.p)),v=new Float32Array(q.length);for(let i=0;i<q.length;i++)v[i]=q[i]/400;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin(p.n)),3,true));
+ g.setIndex(new T.BufferAttribute(p.w==2?new Uint16Array(bin(p.i)):new Uint32Array(bin(p.i)),1));
+ const [c,r,m=0]=LOOK[p.m],ink=p.m==12||p.m==17,flat=ink||p.m==13||p.m==14,o=new T.Mesh(g,std(c,{roughness:r,metalness:m,side:T.DoubleSide,...(ink?{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}:{})}));
+ o.material.envMapIntensity=p.m==13||p.m==14?.45:ink?.6:.8;o.castShadow=!flat;o.receiveShadow=true;
+ if(p.id.startsWith('node')){o.userData.k=p.m;base.add(o)}else{(G[p.id]??=new T.Group()).add(o)}
+}
+/* miedź pod spodem: prawdziwe ścieżki i pole masy */
+const flatGeo=(sh,y)=>{const g=new T.ShapeGeometry(sh);g.rotateX(Math.PI/2);g.translate(0,y,0);return g};
+const zoneMat=std('#0f6b42',{roughness:.4,side:T.DoubleSide}),netMat={};
+for(const z of MODEL.zones){const m=new T.Mesh(flatGeo(new T.Shape(z.map(([x,y])=>new T.Vector2(x,y))),-.07),zoneMat);m.userData.k='zone';m.renderOrder=4;base.add(m)}
+for(const [x1,z1,x2,z2,w,n] of MODEL.tracks){const m=netMat[n]??=std('#0f6b42',{roughness:.4,side:T.DoubleSide}),L=Math.hypot(x2-x1,z2-z1),a=Math.atan2(z2-z1,x2-x1),r=w/2,s=new T.Shape();
+ s.absarc(L,0,r,-Math.PI/2,Math.PI/2);s.absarc(0,0,r,Math.PI/2,Math.PI*1.5);
+ const g=flatGeo(s,0);g.rotateY(-a);g.translate(x1,-.075,z1);const o=new T.Mesh(g,m);o.userData.k='track';o.renderOrder=5;base.add(o)}
+
+/* napisy na częściach */
+const decal=(id,w,h,x,y,z,draw,ry=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),std('#fff',{map:tex(w,h,draw,40),transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.set(-Math.PI/2,0,ry);m.position.set(x,y,z);G[id].add(m)};
+decal('U2',15,5,-1.6,5.31,-3.06,g=>text(g,'74AHCT125',7.5,2.5,2.1,'#d9dcde'));
+decal('PS1',11,6,10.95,11.93,6.3,g=>{text(g,'TSR 1-2450',5.5,2.2,1.75);text(g,'24 V → 5 V',5.5,4.3,1.45,'#ffdcd8','center',600)});
+for(const [i,c] of ['#e87613','#e87613','#6b3a1c','#c9a227'].entries()){const b=new T.Mesh(new T.CylinderGeometry(1.29,1.29,.55,32,1,true),std(c,{roughness:.5}));b.rotation.z=Math.PI/2;b.position.set([7.35,8.75,9.75,11.75][i],2.845,-10);b.castShadow=true;G.R1.add(b)}
+
+/* ESP32-C3 SuperMini, poglądowo, na listwach pinowych */
+{const e=G.U1=new T.Group(),cx=-27.5,y0=4.15,add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;e.add(o);return o};
+ const box=(w,h,d,r=.15)=>new RoundedBoxGeometry(w,h,d,3,r),steel=std('#cfd3d6',{metalness:1,roughness:.27}),gold=std('#d9a93a',{metalness:1,roughness:.28}),blk=std('#16181b',{roughness:.45}),dark=std('#10151c',{roughness:.38});
+ add(box(22.5,1,18,.3),dark,cx,y0+.5,0);
+ const up=['5V','G','3.3','4','3','2','1','0'],dn=['5','6','7','8','9','10','20','21'];
+ const t=tex(22.5,18,g=>{const X=i=>11.25-8.89+2.54*i;for(let i=0;i<8;i++){for(const y of [9-7.62,9+7.62]){g.fillStyle='#d9a93a';g.beginPath();g.arc(X(i),y,.92,0,7);g.fill()}
+   text(g,up[i],X(i),3.2,1.25);text(g,dn[i],X(i),14.8,1.25)}text(g,'ESP32-C3',15.6,12.7,1.2)},50);
+ const f=add(new T.PlaneGeometry(22.5,18),std('#fff',{map:t,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),cx,y0+1.02,0);f.rotation.x=-Math.PI/2;f.castShadow=false;
+ for(const z of [-7.62,7.62]){add(box(20.32,2.54,2.5,.12),blk,cx,2.87,z);for(let i=0;i<8;i++){add(box(.62,9.2,.62,.08),gold,cx-8.89+2.54*i,2.3,z);const s=add(new T.SphereGeometry(.82,20,10,0,7,0,1.57),steel,cx-8.89+2.54*i,y0+1,z);s.scale.y=.75}}
+ // gniazdo USB-C z otworem
+ const s=new T.Shape(),rr=(p,w,h,r)=>{p.moveTo(-w/2+r,-h/2);p.lineTo(w/2-r,-h/2);p.absarc(w/2-r,0,r,-Math.PI/2,Math.PI/2);p.lineTo(-w/2+r,h/2);p.absarc(-w/2+r,0,r,Math.PI/2,Math.PI*1.5)};
+ rr(s,8.94,3.2,1.6);const hole=new T.Path();rr(hole,8.3,2.56,1.28);s.holes.push(hole);
+ const u=add(new T.ExtrudeGeometry(s,{depth:7.2,bevelEnabled:false,curveSegments:16}),steel,cx-12.4,y0+2.6,0);u.rotation.y=Math.PI/2;
+ add(box(.4,2.7,8.4,.1),steel,cx-5.6,y0+2.6,0);add(box(5,.65,6.6,.1),blk,cx-9,y0+2.6,0);
+ add(box(5,.85,5,.1),blk,cx+1.2,y0+1.42,0);const q=add(new T.PlaneGeometry(4.6,4.6),std('#fff',{map:tex(4.6,4.6,g=>{text(g,'ESP32',2.3,1.9,1.15,'#c8ccd0');text(g,'C3',2.3,3.1,.9,'#c8ccd0');g.fillStyle='#777';g.beginPath();g.arc(.6,.6,.2,0,7);g.fill()},80),transparent:true}),cx+1.2,y0+1.86,0);q.rotation.x=-Math.PI/2;q.castShadow=false;
+ add(box(1.7,1.1,6.6,.12),std('#c24a35',{roughness:.45}),cx+9.4,y0+1.55,0);
+ for(const z of [-3.2,3.2]){add(box(2.6,1.3,3,.15),steel,cx+5.6,y0+1.6,z*1.0);add(new T.CylinderGeometry(.72,.72,.5,20),blk,cx+5.6,y0+2.4,z)}
+ for(const [x,z] of [[-2.6,-3.6],[-1.4,-3.6],[-2.6,3.6],[-1.4,3.6],[3.8,-.4],[3.8,.9]]){add(box(.5,.45,.9,.05),std('#b79a72'),cx+x,y0+1.2,z)}
+ add(box(1,.5,.6,.08),std('#ff5a4a',{emissive:'#ff3322',emissiveIntensity:.8}),cx-3,y0+1.25,4.9)}
+
+/* krótkie kable w złączach */
+const wires=new T.Group();rig.add(wires);
+for(const [c,z,dz,id] of [['#d92b20',9.2,7,'J1'],['#22252a',4.12,3,'J1'],['#22252a',-2.1,-3,'J2'],['#2fae5f',-7.18,-7,'J2']]){
+ const k=new T.CatmullRomCurve3([[35.5,5.4,z],[41,5.4,z],[48,2,z+dz*.35],[62,-1.6,z+dz],[90,-1.9,z+dz*1.4],[190,-1.9,z+dz*2]].map(a=>new T.Vector3(...a)));
+ const o=new T.Mesh(new T.TubeGeometry(k,90,.95,14),std(c,{roughness:.45}));o.castShadow=o.receiveShadow=true;o.userData.id=id;wires.add(o)}
+
+for(const id in G){G[id].userData.id=id;rig.add(G[id])}
+const REST=3.1;rig.position.y=REST;
+
+/* przygaszanie: każda część ma własne materiały */
+const fades=[],reg=(o,key)=>o.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();fades.push({m,key,tr:m.material.transparent,cs:m.castShadow,o:1,to:1})});
+for(const id in G)reg(G[id],id);
+base.children.forEach(m=>{const k=m.userData.k;if(k!='zone'&&k!='track')fades.push({m,key:k==11?'pads':k==12||k==17?'silk':'board',tr:false,cs:m.castShadow,o:1,to:1})});
+wires.children.forEach(m=>fades.push({m,key:'w'+m.userData.id,tr:false,cs:true,o:1,to:1}));
+function apply(f){const a=f.m.material;const t=f.tr||f.o<.995;if(a.transparent!==t){a.transparent=t;a.needsUpdate=true}a.opacity=f.o;a.depthWrite=f.o>.6;f.m.castShadow=f.cs&&f.o>.6;f.m.visible=f.o>.01}
+
+/* kropki prądu i danych */
+const dotGeo=new T.SphereGeometry(1,16,10),dots=new T.InstancedMesh(dotGeo,new T.MeshBasicMaterial({toneMapped:false,transparent:true}),160);dots.frustumCulled=false;dots.renderOrder=6;dots.count=0;rig.add(dots);
+function lay(r){const legs=r.legs.map(l=>{const pts=l.over?[[...l.p[0],.3],[...l.p[0],l.over],[...l.p[1],l.over],[...l.p[1],.3]]:l.p.map(p=>[...p,.3]);const v=pts.map(([x,z,y])=>new T.Vector3(x,y,z)),s=[0];for(let i=1;i<v.length;i++)s.push(s[i-1]+v[i].distanceTo(v[i-1]));return{...l,v,s,len:s.at(-1)}});return[legs.filter(l=>!l.solo),legs.filter(l=>l.solo)].filter(a=>a.length)}
+const M=new T.Matrix4(),V=new T.Vector3(),Q=new T.Quaternion(),S=new T.Vector3();let chains=[];
+function flow(t){let n=0;for(const ch of chains){const L=ch.reduce((a,l)=>a+l.len,0),gap=L/Math.round(L/4.2);
+ for(let d=(calm?0:t*13)%gap;d<L;d+=gap){let q=d,l;for(l of ch){if(q<=l.len)break;q-=l.len}let i=1;while(i<l.s.length-1&&l.s[i]<q)i++;const f=(q-l.s[i-1])/((l.s[i]-l.s[i-1])||1);
+  V.lerpVectors(l.v[i-1],l.v[i],Math.min(1,f));const r=l.r2?l.r+(l.r2-l.r)*q/l.len:l.r;dots.setMatrixAt(n++,M.compose(V,Q,S.setScalar(r)));if(n>=160)break}}
+ dots.count=n;dots.instanceMatrix.needsUpdate=true}
+
+/* ---------- stan ---------- */
+let part=null,route=null,mode='bok',boom=0,boomTo=0,flip=0,flipTo=0,shot=null,need=60;
+const dirty=(n=60)=>{need=Math.max(need,n)};
+const tags={};for(const id in PARTS){const e=document.createElement('div');e.textContent=PARTS[id].s;$('tags').append(e);tags[id]=e}
+const marks=[0,1].map(()=>{const e=document.createElement('div');e.className='volt';e.hidden=true;$('tags').append(e);return e});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function paint(){
+ const r=ROUTES[route],hot=r?r.parts:part?[part]:null;
+ for(const f of fades){f.to=!hot?1:f.key=='board'?(r?.3:1):f.key=='silk'?(r?.5:1):f.key=='pads'?1:hot.includes(f.key.replace(/^w/,''))?(r?(f.key=='U1'?.42:.8):1):r?.13:.2;if(r&&f.key[0]=='w'&&!hot.includes(f.key.slice(1)))f.to=.1}
+ for(const n in netMat){const on=r?.nets.includes(n),m=netMat[n];m.color.set(on?'#000':'#0f6b42');m.toneMapped=!on;m.emissive.set(on?r.c:'#000');m.emissiveIntensity=on?.92:0;m.envMapIntensity=on?0:1;m.transparent=!!r;m.depthWrite=!r;m.opacity=r&&!on?.12:1;m.needsUpdate=true}
+ zoneMat.color.set(r?.zone?'#000':'#0f6b42');zoneMat.envMapIntensity=r?.zone?0:1;zoneMat.emissive.set(r?.zone?r.c:'#000');zoneMat.emissiveIntensity=.8;zoneMat.transparent=!!r;zoneMat.depthWrite=!r;zoneMat.opacity=!r?1:r.zone?.8:.06;zoneMat.needsUpdate=true;
+ chains=r?lay(r):[];dots.count=0;if(r)dots.material.color.set(route=='dane'?'#ffffff':'#fff3d6');
+ marks.forEach((e,i)=>{const k=r?.marks[i];e.hidden=!k;if(k){e.textContent=k[0];e.w=null;e.pos=[k[1]-139.5,0,k[2]-92.5]}});
+ const p=PARTS[part];$('note').innerHTML=r?`<h2>${esc(r.h)}</h2><p>${esc(r.d)}</p><p class="do">${esc(r.e)}</p>`:p?`<h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><p class="do">${esc(p.do)}</p>`:HELLO;
+ document.querySelectorAll('[data-part]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.part===part);b.classList.toggle('on',!!r&&r.parts.includes(b.dataset.part))});
+ document.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.route===route));
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
+ for(const id in tags)tags[id].className=hot?.includes(id)?'hot':'';dirty()}
+const DIR={bok:[-.24,.9],trasa:[-.06,.46],gora:[0,.012],spod:[0,.30],rozloz:[-.42,1.12]};
+function aim(m,now){const a=cam.aspect,tall=a<.8,[th,ph]=DIR[m],h=m=='rozloz'?15:4,wide=innerWidth>900;
+ const theta=tall&&m!='gora'&&m!='spod'&&m!='trasa'?th-.42:th,need=(tall?92:101)/2/Math.tan(cam.fov*Math.PI/360)/a,dist=Math.max(need,m=='rozloz'?165:wide?130:120);
+ const to=new T.Vector3().setFromSphericalCoords(dist,ph,theta),tg=new T.Vector3(tall?0:1,h,wide?-1:-5);to.add(tg);
+ if(now||calm){cam.position.copy(to);ctl.target.copy(tg);shot=null}else shot={a:cam.position.clone(),b:to,c:ctl.target.clone(),d:tg,t:0};dirty()}
+function go(m){mode=m;boomTo=m=='rozloz'?1:0;flipTo=m=='spod'?1:0;aim(m)}
+function setView(m){if(m=='rozloz'||m=='spod')route=null;go(m);paint()}
+function setRoute(k){route=route===k?null:k;part=null;if(route){if(mode!='gora'&&mode!='trasa')go('trasa')}else if(mode=='trasa')go('bok');paint()}
+function setPart(k){part=part===k?null:k;route=null;if(mode=='trasa'||part&&mode=='spod')go('bok');paint()}
+
+$('routes').innerHTML=Object.entries(ROUTES).map(([k,r])=>`<button data-route="${k}" style="--c:${r.c}"><i></i>${r.b}</button>`).join('');
+$('views').innerHTML=Object.entries(VIEWS).map(([k,n])=>`<button data-view="${k}">${n}</button>`).join('');
+$('list').innerHTML=Object.entries(PARTS).map(([k,p])=>`<li><button data-part="${k}"><b>${k}</b><span>${esc(p.n)}<span>${esc(p.t)}</span></span></button></li>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;d.view?setView(d.view):d.route?setRoute(d.route):d.part&&setPart(d.part)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(route)setRoute(route);part=null;paint()}});
+
+/* klikanie części */
+const ray=new T.Raycaster(),at=e=>{const b=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(Object.values(G),true)[0];let o=h?.object;while(o&&!o.userData.id)o=o.parent;return o?.userData.id};
+let down;canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];shot=null});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const id=at(e);if(id)setPart(id);else if(route)setRoute(route);else if(part)setPart(part)});
+canvas.addEventListener('pointermove',e=>{if(!e.buttons)canvas.style.cursor=at(e)?'pointer':''});
+ctl.addEventListener('change',()=>dirty());
+
+/* etykiety */
+const top={};for(const id in G){const b=new T.Box3().setFromObject(G[id]);top[id]=new T.Vector3((b.min.x+b.max.x)/2,b.max.y-REST,(b.min.z+b.max.z)/2)}
+function spot(x,y,z){V.set(x,y,z).applyMatrix4(rig.matrixWorld).project(cam);return[(V.x+1)/2*view.clientWidth,(1-V.y)/2*view.clientHeight]}
+function label(){const small=view.clientWidth<620,up=flip<.02,r=ROUTES[route],on=[];
+ for(const id in tags){const show=up&&(r?r.parts.includes(id)&&!small:part?part===id:!small&&!(mode=='gora'&&id=='J3'));tags[id].style.display=show?'':'none';if(show)on.push([tags[id],[top[id].x,top[id].y+boom*PARTS[id].lift,top[id].z],3])}
+ for(const e of marks)if(!e.hidden){e.style.display=up?'':'none';if(up)on.push([e,e.pos,2])}
+ const done=[];
+ // etykiety z przodu zostają nisko, te z tyłu podjeżdżają, aż przestaną się zasłaniać
+ for(const [e,p,h] of on.map(([e,p,h])=>[e,spot(...p),h]).sort((a,b)=>b[1][1]-a[1][1])){const w=(e.w??=e.offsetWidth||90),H=26,x=p[0];let y=p[1]-h*(small?5:12);
+  for(let k=0;k<20;k++){const c=done.find(d=>Math.abs(d.x-x)<(d.w+w)/2+5&&Math.abs(d.y-y)<H+5);if(!c)break;y=c.y-H-6}
+  done.push({x,y,w});e.style.setProperty('--h',Math.max(0,p[1]-y)+'px');e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}
+
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();aim(mode,true);dirty()}
+const ro=new ResizeObserver(size);ro.observe(view);
+
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;let last=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.12,(now-last)/1000);last=now;if(need<=0&&!(chains.length&&!calm))return;need--;
+ const step=(a,b,s)=>calm?b:Math.abs(b-a)<.002?b:a+(b-a)*(1-Math.exp(-dt*s));
+ for(const f of fades)if(f.o!==f.to){f.o=step(f.o,f.to,9);apply(f);dirty(3)}
+ if(boom!==boomTo){boom=step(boom,boomTo,5);dirty(3)}if(flip!==flipTo){flip=step(flip,flipTo,5);dirty(3)}
+ for(const id in G)G[id].position.y=boom*PARTS[id].lift;
+ rig.rotation.z=Math.PI*flip;rig.position.y=REST+flip*14.2+Math.sin(Math.PI*flip)*38;wires.visible=flip<.01&&boom<.02;
+ if(shot){shot.t=Math.min(1,shot.t+dt/.9);const k=ease(shot.t);cam.position.lerpVectors(shot.a,shot.b,k);ctl.target.lerpVectors(shot.c,shot.d,k);if(shot.t==1)shot=null;dirty(3)}
+ ctl.update();rig.updateMatrixWorld();if(chains.length)flow(now/1000);R.render(scene,cam);label()}
+$('load').remove();size();paint();
+window.__viz={setView,setRoute,setPart,G,ROUTES};
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

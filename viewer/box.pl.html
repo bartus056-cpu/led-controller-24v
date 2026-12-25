@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Pudełko sterownika LED</title>
+<meta name="claude:search" content="Interaktywny model 3D całego pudełka sterownika taśmy LED 24 V: obudowa, płytka z ESP32, bezpieczniki, złączki i wszystkie kable. Można obracać, zdjąć pokrywę, kliknąć część i zobaczyć drogę prądu do początku paska, do drugiego punktu zasilania, do płytki, dane i minus. Wizualizacja okablowania, schemat podłączenia 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--mat:#1d5f96;--deep:#0e3557;--line:#2f6d9f;--ink:#fff;--soft:#cfe2f1;--sel:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100vh;height:100dvh}
+.stage{position:relative;overflow:hidden;background:var(--mat)}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;left:28px;top:22px;pointer-events:none;max-width:470px}
+h1{font:800 44px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+header p{margin:0;color:#eaf4fc}
+.bar{position:absolute;left:28px;right:28px;bottom:22px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.bar div{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 16px/1.2 "Sofia Sans",system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer}
+.bar button{min-height:44px;padding:0 15px;background:var(--deep);border-radius:4px;display:flex;align-items:center;gap:9px}
+.bar button:hover{background:#164a77}
+.bar button[aria-pressed=true]{background:#fff;color:#0b2a45}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+aside{background:var(--deep);overflow-y:auto;padding:24px 24px 32px}
+#note{min-height:176px;padding-bottom:18px}
+h2{font:700 27px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+#note p{margin:0 0 8px;color:var(--soft)}
+#note p.do{color:#fff;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li button{width:100%;min-height:46px;padding:8px 10px;margin:0 -10px;width:calc(100% + 20px);background:none;border-top:1px solid var(--line);display:grid;grid-template-columns:22px 1fr;text-align:left;align-items:baseline}
+li button:hover{background:#164a77}
+li b{font-weight:700}
+li span span{color:var(--soft);font-weight:400;display:block;font-size:14.5px}
+li button[aria-pressed=true]{background:var(--sel);color:#0b2a45;border-color:var(--sel)}
+li button[aria-pressed=true] span span{color:#0b2a45}
+li button.on:not([aria-pressed=true]) b{color:var(--sel)}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags div{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:14.5px;line-height:1.2;padding:4px 8px;border-radius:3px;background:var(--deep);will-change:transform}
+#tags div.hot{background:var(--sel);color:#0b2a45}
+#tags div.volt{background:#fff;color:#0b2a45;font-weight:700}
+#tags div::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:var(--h,0px);background:#ffffffb0}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:0 24px;text-align:center}
+@media(max-width:900px){
+ main{display:block;height:auto}
+ .stage{height:auto;overflow:visible}
+ #view{position:relative;height:58vh;height:58svh;overflow:hidden}
+ header{left:16px;right:16px;top:16px;max-width:none}h1{font-size:34px}
+ .bar{position:static;padding:12px 16px 16px;gap:8px}.bar button{padding:0 12px}
+ aside{padding:20px 16px 32px}#note{min-height:0}
+}
+@media(min-width:901px){#view{position:absolute;inset:0}}
+li i{width:11px;height:11px;border-radius:3px;background:var(--c);align-self:center;box-shadow:0 0 0 1.5px #ffffff59}
+</style></head><body>
+<main>
+<section class="stage" aria-label="Model 3D pudełka">
+ <a href="box.html" style="position:absolute;right:16px;top:18px;z-index:5;color:#fff;font-weight:600">English</a><div id="view"><canvas id="c" tabindex="0" aria-label="Model 3D. Strzałki obracają pudełko."></canvas><div id="tags" aria-hidden="true"></div><div id="load">Wczytuję model pudełka</div></div>
+ <header><h1>Pudełko sterownika LED</h1><p>248 × 69 × 24 mm. Przeciągnij, żeby obrócić. Kliknij część albo kabel.</p></header>
+ <div class="bar"><div id="routes" role="group" aria-label="Pokaż drogę"></div><div id="views" role="group" aria-label="Widok"></div></div>
+</section>
+<aside><div id="note" aria-live="polite"></div><ul id="list"></ul></aside>
+</main>
+<script src="board-model.js"></script><script src="enclosure-model.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- treść ---------- */
+const PARTS={
+ PLUS:{n:'Wspólny plus',m:'WAGO 221-415',c:'#e23b2e',t:'rozdziela plus na trzy bezpieczniki',d:'Wchodzi tu gruby czerwony kabel z zasilacza, a wychodzą trzy: do każdego bezpiecznika jeden.',do:'Jedno miejsce zostaje wolne.',at:[24.3,10.45,10.4]},
+ F1:{n:'Bezpiecznik 1',m:'5 A',c:'#e23b2e',t:'chroni początek paska (0–5 m)',d:'Jeśli na pierwszej połowie paska zrobi się zwarcie, przepali się tylko ten.',do:'Tylko 5 A, nie wkładaj większego.',at:[65,-13.5,12]},
+ F2:{n:'Bezpiecznik 2',m:'5 A',c:'#e23b2e',t:'chroni drugą połowę paska',d:'Przez niego idzie dodatkowe zasilanie do drugiego punktu paska.',do:'Tylko 5 A, nie wkładaj większego.',at:[65,14.7,12]},
+ F3:{n:'Bezpiecznik płytki',m:'1 A',c:'#e23b2e',t:'chroni płytkę z ESP32',d:'Płytka bierze bardzo mało prądu, więc ma swój mały bezpiecznik.',do:'Tylko 1 A.',at:[98.6,14.7,12]},
+ SPL:{n:'Złączki przelotowe',m:'3 × WAGO 221-2411',c:'#f08a35',t:'łączą bezpieczniki z kablami',d:'Grube druty od oprawek bezpieczników łączą się tu z kablami, które idą dalej.',do:'Każda łączy tylko dwa druty. Nie łącz ich między sobą.',at:[145.8,-15.9,11]},
+ PCB:{n:'Płytka z ESP32',m:'79 × 25 mm',c:'#2f9a52',t:'steruje kolorami przez Wi-Fi',d:'Bierze 24 V tylko dla siebie i wysyła do paska same dane. Prąd do świecenia przez nią nie idzie.',do:'Wsuń tylny brzeg pod zaczepy, potem wciśnij przód. Bez śrubek.',at:[172,22,13]},
+ MINUS:{n:'Wspólny minus',m:'WAGO 221-415',c:'#20252b',t:'łączy wszystkie minusy',d:'Minus z zasilacza, z obu kabli do paska i z płytki spotyka się w jednym miejscu.',do:'Jedno miejsce zostaje wolne.',at:[189.3,-14,10.4]},
+ IN:{n:'Kabel od zasilacza',m:'2 × 2,5 mm²',c:'#d7dade',t:'przynosi 24 V do pudełka',d:'Plus i minus z zasilacza LED. To jest 24 V, nigdy 230 V.',do:'Przed podłączeniem zmierz, gdzie jest plus, a gdzie minus.',at:[-34,-15,8]},
+ K1:{n:'Kabel 1',m:'2 × 1,5 mm²',c:'#d7dade',t:'zasila początek paska',d:'Plus i minus do początku paska.',do:'Podłącz do +24V i GND na początku paska.',at:[285,-19,7]},
+ K2:{n:'Kabel 2',m:'2 × 1,5 mm²',c:'#d7dade',t:'dodatkowe zasilanie dalej na pasku',d:'Idzie obok paska do drugiego punktu zasilania.',do:'Podłącz do +24V i GND drugiej połowy paska. Danych tu nie ma.',at:[296,-2,7]},
+ KD:{n:'Kabel danych',m:'2 × 0,5 mm²',c:'#d7dade',t:'mówi paskowi, jak świecić',d:'Zielona żyła to dane, czarna to minus. Wychodzi prosto z płytki.',do:'Podłącz do DIN i GND na początku paska.',at:[285,22,6]},
+ LID:{n:'Pokrywa',m:'6 śrub M3 × 8',c:'#a9c6b4',t:'zamyka pudełko',d:'Części trzymają zatrzaski, a żebra pod pokrywą dodatkowo ich pilnują.',do:'Najpierw odłącz zasilacz od prądu, potem odkręć.',at:[124,0,24]},
+ BASE:{n:'Dolna część',m:'do druku',c:'#e9e4d8',t:'każda część wskakuje tu na zatrzaski',d:'Kable przywiązujesz opaskami do mostków, żeby nikt ich nie wyrwał.',do:'Drukuj z PETG V-0, wypełnienie 100%.',at:[121,-34,21]}};
+// Kable: punkty w mm z projektu obudowy (x wzdłuż, y w poprzek, z w górę), zawsze w stronę od zasilacza
+const RED='#dc2c20',BLK='#1f2328',GRN='#2fae5f';
+const W={
+ inP:[RED,1.7,'IN',[[10,-12.2,11.2],[22,-12.4,9.5],[34,-12.5,8.5],[42.5,-9,8.6],[44.8,-4.2,8.4],[41.5,-1,7.8],[36,-0.75,7.5],[29,-0.75,7.5]]],
+ inM:[BLK,1.7,'IN',[[10,-15.8,11.2],[22,-17,9],[34,-17.8,8.6],[41,-16.8,9.4],[45.5,-9,14],[50,-1,16],[58,0.6,16],[66,0.6,16],[98,0.6,16],[112,-0.5,16],[122,-5.5,16.6],[131,-8.4,17],[146,-8.4,17],[158,-9,16.6],[170,-12.4,14.8],[180,-13,14.4],[190,-13,14.4],[200,-13,14.2],[207,-12.7,12.4],[208.6,-12.2,9.8],[205.5,-11.6,7.8],[199,-11.4,7.5],[193,-11.4,7.5]]],
+ p1:[RED,1.4,'F1',[[29,4.85,7.5],[36,4.85,7],[42.5,3,4.6],[46.2,-3,3.7],[46.5,-12,3.7],[46.5,-19.6,4.6],[48.4,-23,6.4],[53,-23,7]]],
+ p2:[RED,1.4,'F2',[[29,21.65,7.5],[37,21.9,7.5],[45,24,7.2],[53,24.2,7]]],
+ p3:[RED,1.4,'F3',[[29,16.05,7.5],[36,16.3,7.8],[43,20,10.6],[49,26,13.8],[57,26.4,14.6],[72,26.4,14.6],[79.3,26.8,14.6],[81.7,26.8,11.5],[82,26,8.4],[86.5,24.6,7]]],
+ f1:[RED,1.4,'F1',[[77,-23,7],[90,-23,7],[112,-22,7],[120,-22,7.6],[125,-23.9,7.9],[129,-25.8,7.9],[137,-25.8,7.9]]],
+ f2:[RED,1.4,'F2',[[77,24.2,7],[80.4,22.8,7.4],[81.7,21,10],[82.9,20.9,13],[88,20.8,14.4],[104,21.8,14.4],[112.5,20.5,14.2],[117.2,12,10.5],[119.6,0,8],[120.6,-10,7.9],[124.2,-14,7.9],[130,-14.2,7.9],[137,-14.2,7.9]]],
+ f3:[RED,1.4,'F3',[[110.5,24.2,7],[115.5,23,6.8],[119.8,17.5,5.5],[122.6,8,5.4],[123.2,1,6.8],[126,-2.3,7.9],[131,-2.6,7.9],[137,-2.6,7.9]]],
+ o1:[RED,1.4,'K1',[[155,-25.8,7.9],[166,-26,7.4],[172,-28,5],[178,-29.6,4],[203,-29.6,4],[212,-26.5,5.8],[222,-20.4,8.8],[230,-18.1,10.2],[240,-18,10.2]]],
+ o2:[RED,1.4,'K2',[[155,-14.2,7.9],[164.5,-14.4,8],[170,-19.4,8.4],[176,-27.4,8.4],[182,-29.6,8.4],[203,-29.6,8.4],[209.5,-24.6,10],[217,-12.5,11.6],[225,-7.2,11],[232,-6,10.3],[240,-6,10.2]]],
+ o3:[RED,1,'PCB',[[155,-2.6,7.9],[163.8,-2.7,8.4],[169,-3.6,12.4],[174,-8.4,16.8],[180,-10.6,18],[199,-10.8,18],[208,-7,16.6],[216,-1,14],[223.5,5.5,11.6],[226.5,8.9,10.6],[223.6,9.8,10.6],[215,9.8,10.6]]],
+ m1:[BLK,1.4,'K1',[[193,-22.6,7.5],[202,-22.4,7.4],[211,-19,7.4],[221,-15.6,9],[230,-14.9,10.2],[240,-15,10.2]]],
+ m2:[BLK,1.4,'K2',[[193,-17,7.5],[201,-16.8,6.8],[207.5,-13.6,3.9],[211.5,-7,4.4],[219,-3.4,8],[229,-2.9,10.1],[240,-3,10.2]]],
+ m3:[BLK,1,'PCB',[[193,-5.8,7.5],[202,-5.6,7.4],[210,-2,7],[220,2.4,7.2],[227.8,8,8],[230,12.5,10],[226.8,14.8,10.6],[222,14.88,10.6],[215,14.88,10.6]]],
+ dM:[BLK,1,'KD',[[215,21.1,10.6],[223,21,10.6],[230,18.6,9.8],[240,17.4,9.45]]],
+ dD:[GRN,1,'KD',[[215,26.18,10.6],[222.5,26,10.6],[230,22,9.8],[240,19.6,9.45]]],
+ // płaszcze kabli na zewnątrz
+ cIn:['#d3d7db',4.4,'IN',[[-150,-17,4.4],[-90,-17,4.4],[-50,-16,4.6],[-24,-14.6,8.6],[-8,-14,11.2],[13,-14,11.2]]],
+ c1:['#d3d7db',3.6,'K1',[[235,-16.5,10.2],[254,-16.5,10.2],[270,-17.5,7],[290,-20,3.7],[330,-24,3.6],[400,-27,3.6]]],
+ c2:['#d3d7db',3.6,'K2',[[235,-4.5,10.2],[254,-4.5,10.2],[270,-4,7],[290,-2,3.7],[330,0,3.6],[400,2,3.6]]],
+ cD:['#d3d7db',2.8,'KD',[[235,18.5,9.45],[254,18.5,9.45],[268,19.5,6.4],[288,22,2.9],[330,26,2.8],[400,29,2.8]]]};
+const ROUTES={
+ k1:{b:'Początek paska',c:'#ff4b3e',parts:['PLUS','F1','SPL','K1','IN'],w:['cIn','inP','p1','f1','o1','c1'],ch:[['cIn','inP','p1','f1','o1','c1']],h:'Zasilanie początku paska',d:'Plus z zasilacza idzie przez wspólną złączkę i bezpiecznik 1 (5 A) do kabla 1. Omija płytkę.',e:'Kabel 1 podłącz do +24V i GND na początku paska.'},
+ k2:{b:'Drugi punkt',c:'#ff9a1f',parts:['PLUS','F2','SPL','K2','IN'],w:['cIn','inP','p2','f2','o2','c2'],ch:[['cIn','inP','p2','f2','o2','c2']],h:'Zasilanie drugiego punktu',d:'Druga droga z tej samej złączki, przez bezpiecznik 2 (5 A), do kabla 2. Też omija płytkę.',e:'Kabel 2 podłącz do +24V i GND drugiej połowy paska.'},
+ pcb:{b:'Płytka',c:'#ffd84d',parts:['PLUS','F3','SPL','PCB','IN'],w:['cIn','inP','p3','f3','o3'],ch:[['cIn','inP','p3','f3','o3']],h:'Zasilanie płytki',d:'Trzecia droga, przez mały bezpiecznik 1 A, kończy się w złączu +24V na płytce.',e:'Tym prądem płytka zasila tylko siebie.'},
+ dane:{b:'Dane',c:'#7dffb0',parts:['PCB','KD'],w:['dD','dM','cD'],ch:[['dD','cD']],h:'Dane do paska',d:'Ze złącza DANE na płytce wychodzi zielona żyła z sygnałem, a obok niej czarny minus.',e:'Kabel danych podłącz do DIN i GND na początku paska.'},
+ minus:{b:'Minus',c:'#9fd0ff',parts:['MINUS','IN','K1','K2','PCB','KD'],w:['cIn','inM','m1','m2','m3','c1','c2','dM','cD'],ch:[['-c1','-m1','-inM','-cIn'],['-c2','-m2'],['-m3']],h:'Wspólny minus',d:'Prąd wraca czarnymi żyłami z paska i z płytki do jednej złączki, a z niej do zasilacza.',e:'Minus płytki i paska musi być wspólny, inaczej dane nie działają.'}};
+const VIEWS={otw:'Otwarte',gora:'Z góry',zam:'Zamknięte',rozloz:'Rozłóż'};
+const LIFT={PCB:34,F1:26,F2:26,F3:26,SPL:26,PLUS:26,MINUS:26};
+const HELLO='<h2>Co jest w pudełku</h2><p>Płytka, trzy bezpieczniki, złączki i kable. Wybierz część z listy albo pokaż, dokąd idzie prąd.</p><p>Kable są ułożone przykładowo. Kolory kupionych części mogą być inne.</p>';
+/* ---------- scena ---------- */
+const canvas=$('c'),view=$('view');
+let R;try{R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})}catch(e){$('load').textContent='Ta przeglądarka nie pokaże modelu 3D. Opisy części są obok.'}
+if(R)Promise.race([document.fonts.load('700 20px "Sofia Sans"','0 mm V'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(start);
+function start(){
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,20,3000);scene.background=new T.Color('#1d5f96');
+const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.03).texture;
+const sun=new T.DirectionalLight('#fff4e2',2.6);sun.position.set(-130,330,-150);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=5;sun.shadow.normalBias=.12;
+Object.assign(sun.shadow.camera,{left:-260,right:260,top:170,bottom:-170,near:60,far:800});scene.add(sun);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=!calm;ctl.dampingFactor=.09;ctl.enablePan=false;ctl.maxPolarAngle=1.42;ctl.minDistance=110;ctl.maxDistance=1300;ctl.listenToKeyEvents(canvas);
+const fixKeys=e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!k)return;e.preventDefault();const o=cam.position.clone().sub(ctl.target),s=new T.Spherical().setFromVector3(o);s.theta+=k[0];s.phi=Math.min(1.42,Math.max(.02,s.phi+k[1]));cam.position.copy(ctl.target).add(o.setFromSpherical(s));dirty()};
+ctl.stopListenToKeyEvents();canvas.addEventListener('keydown',fixKeys);
+const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
+function tex(w,h,draw,k=16){const e=document.createElement('canvas');e.width=w*k;e.height=h*k;const g=e.getContext('2d');g.scale(k,k);draw(g,w,h);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+function text(g,s,x,y,z,c='#fff',a='center',w=700){g.fillStyle=c;g.font=`${w} ${z}px "Sofia Sans",Arial,sans-serif`;g.textAlign=a;g.textBaseline='middle';g.fillText(s,x,y)}
+
+
+/* mata z podziałką w centymetrach */
+{const W0=720,H=420,t=tex(W0,H,g=>{g.fillStyle='#1f659f';g.fillRect(0,0,W0,H);
+  for(let x=0;x<=W0;x+=10){g.fillStyle=x%50?'#ffffff14':'#ffffff30';g.fillRect(x-.2,0,.4,H)}
+  for(let y=0;y<=H;y+=10){g.fillStyle=y%50?'#ffffff14':'#ffffff30';g.fillRect(0,y-.2,W0,.4)}
+  const x0=W0/2-124,y0=H/2+58;for(let m=0;m<=248;m+=2){const l=m%50?m%10?3:5:8.5;g.fillStyle='#fff';g.fillRect(x0+m-.25,y0,.5,l);if(m%50==0)text(g,m?m/10:'0 cm',x0+m,y0+14,7.5)}
+ },5.6);
+ const m=new T.Mesh(new T.PlaneGeometry(W0,H),std('#fff',{map:t,roughness:.93,envMapIntensity:.55}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m);
+ const o=new T.Mesh(new T.PlaneGeometry(9000,9000),std('#1f659f',{roughness:.93,envMapIntensity:.55}));o.rotation.x=-Math.PI/2;o.position.y=-.4;o.receiveShadow=true;scene.add(o);
+ scene.fog=new T.Fog('#1d5f96',900,2300)}
+const boxG=new T.Group();scene.add(boxG);
+const at=(x,y,z)=>new T.Vector3(x-124,z,-y), O={}; // O: to, co można kliknąć
+const grp=id=>{const g=O[id]??=new T.Group();g.userData.id=id;if(!g.parent)boxG.add(g);return g};
+/* płytka z KiCada */
+const rig=new T.Group(),G={},base=new T.Group();boxG.add(rig);rig.add(base);
+const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const LOOK={0:['#17181a',.5],1:['#d9a93a',.28,1],2:['#d5d7d8',.24,1],3:['#c8671f',.42],4:['#d8b98a',.55],5:['#dfe1df',.5],6:['#2f9a52',.48],7:['#d5d7d8',.26,1],8:['#1d4fa3',.36],9:['#ccd2d6',.3,.9],10:['#b3261d',.42],11:['#e6e9ea',.42,.55],12:['#f7f9f5',.7],17:['#f7f9f5',.7],13:['#04482a',.5],14:['#04482a',.5],15:['#b9a662',.7]};
+for(const p of MODEL.parts){
+ const q=new Int16Array(bin(p.p)),v=new Float32Array(q.length);for(let i=0;i<q.length;i++)v[i]=q[i]/400;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin(p.n)),3,true));
+ g.setIndex(new T.BufferAttribute(p.w==2?new Uint16Array(bin(p.i)):new Uint32Array(bin(p.i)),1));
+ const [c,r,m=0]=LOOK[p.m],ink=p.m==12||p.m==17,flat=ink||p.m==13||p.m==14,o=new T.Mesh(g,std(c,{roughness:r,metalness:m,side:T.DoubleSide,...(ink?{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}:{})}));
+ o.material.envMapIntensity=p.m==13||p.m==14?.45:ink?.6:.8;o.castShadow=!flat;o.receiveShadow=true;
+ if(p.id.startsWith('node')){o.userData.k=p.m;base.add(o)}else{(G[p.id]??=new T.Group()).add(o)}
+}
+/* napisy na częściach */
+const decal=(id,w,h,x,y,z,draw,ry=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),std('#fff',{map:tex(w,h,draw,40),transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.set(-Math.PI/2,0,ry);m.position.set(x,y,z);G[id].add(m)};
+decal('U2',15,5,-1.6,5.31,-3.06,g=>text(g,'74AHCT125',7.5,2.5,2.1,'#d9dcde'));
+decal('PS1',11,6,10.95,11.93,6.3,g=>{text(g,'TSR 1-2450',5.5,2.2,1.75);text(g,'24 V → 5 V',5.5,4.3,1.45,'#ffdcd8','center',600)});
+for(const [i,c] of ['#e87613','#e87613','#6b3a1c','#c9a227'].entries()){const b=new T.Mesh(new T.CylinderGeometry(1.29,1.29,.55,32,1,true),std(c,{roughness:.5}));b.rotation.z=Math.PI/2;b.position.set([7.35,8.75,9.75,11.75][i],2.845,-10);b.castShadow=true;G.R1.add(b)}
+
+/* ESP32-C3 SuperMini, poglądowo, na listwach pinowych */
+{const e=G.U1=new T.Group(),cx=-27.5,y0=4.15,add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;e.add(o);return o};
+ const box=(w,h,d,r=.15)=>new RoundedBoxGeometry(w,h,d,3,r),steel=std('#cfd3d6',{metalness:1,roughness:.27}),gold=std('#d9a93a',{metalness:1,roughness:.28}),blk=std('#16181b',{roughness:.45}),dark=std('#10151c',{roughness:.38});
+ add(box(22.5,1,18,.3),dark,cx,y0+.5,0);
+ const up=['5V','G','3.3','4','3','2','1','0'],dn=['5','6','7','8','9','10','20','21'];
+ const t=tex(22.5,18,g=>{const X=i=>11.25-8.89+2.54*i;for(let i=0;i<8;i++){for(const y of [9-7.62,9+7.62]){g.fillStyle='#d9a93a';g.beginPath();g.arc(X(i),y,.92,0,7);g.fill()}
+   text(g,up[i],X(i),3.2,1.25);text(g,dn[i],X(i),14.8,1.25)}text(g,'ESP32-C3',15.6,12.7,1.2)},50);
+ const f=add(new T.PlaneGeometry(22.5,18),std('#fff',{map:t,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),cx,y0+1.02,0);f.rotation.x=-Math.PI/2;f.castShadow=false;
+ for(const z of [-7.62,7.62]){add(box(20.32,2.54,2.5,.12),blk,cx,2.87,z);for(let i=0;i<8;i++){add(box(.62,9.2,.62,.08),gold,cx-8.89+2.54*i,2.3,z);const s=add(new T.SphereGeometry(.82,20,10,0,7,0,1.57),steel,cx-8.89+2.54*i,y0+1,z);s.scale.y=.75}}
+ // gniazdo USB-C z otworem
+ const s=new T.Shape(),rr=(p,w,h,r)=>{p.moveTo(-w/2+r,-h/2);p.lineTo(w/2-r,-h/2);p.absarc(w/2-r,0,r,-Math.PI/2,Math.PI/2);p.lineTo(-w/2+r,h/2);p.absarc(-w/2+r,0,r,Math.PI/2,Math.PI*1.5)};
+ rr(s,8.94,3.2,1.6);const hole=new T.Path();rr(hole,8.3,2.56,1.28);s.holes.push(hole);
+ const u=add(new T.ExtrudeGeometry(s,{depth:7.2,bevelEnabled:false,curveSegments:16}),steel,cx-12.4,y0+2.6,0);u.rotation.y=Math.PI/2;
+ add(box(.4,2.7,8.4,.1),steel,cx-5.6,y0+2.6,0);add(box(5,.65,6.6,.1),blk,cx-9,y0+2.6,0);
+ add(box(5,.85,5,.1),blk,cx+1.2,y0+1.42,0);const q=add(new T.PlaneGeometry(4.6,4.6),std('#fff',{map:tex(4.6,4.6,g=>{text(g,'ESP32',2.3,1.9,1.15,'#c8ccd0');text(g,'C3',2.3,3.1,.9,'#c8ccd0');g.fillStyle='#777';g.beginPath();g.arc(.6,.6,.2,0,7);g.fill()},80),transparent:true}),cx+1.2,y0+1.86,0);q.rotation.x=-Math.PI/2;q.castShadow=false;
+ add(box(1.7,1.1,6.6,.12),std('#c24a35',{roughness:.45}),cx+9.4,y0+1.55,0);
+ for(const z of [-3.2,3.2]){add(box(2.6,1.3,3,.15),steel,cx+5.6,y0+1.6,z*1.0);add(new T.CylinderGeometry(.72,.72,.5,20),blk,cx+5.6,y0+2.4,z)}
+ for(const [x,z] of [[-2.6,-3.6],[-1.4,-3.6],[-2.6,3.6],[-1.4,3.6],[3.8,-.4],[3.8,.9]]){add(box(.5,.45,.9,.05),std('#b79a72'),cx+x,y0+1.2,z)}
+ add(box(1,.5,.6,.08),std('#ff5a4a',{emissive:'#ff3322',emissiveIntensity:.8}),cx-3,y0+1.25,4.9)}
+
+
+for(const id in G)rig.add(G[id]);
+rig.position.set(57.5,5.2,-19);{const g=grp('PCB');g.add(rig);
+}
+
+/* obudowa z plików do druku */
+const solid=(o,mat)=>{const q=new Int16Array(bin(o.p)),v=new Float32Array(q.length);for(let i=0;i<q.length;i++)v[i]=q[i]/100;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setIndex(new T.BufferAttribute(new Uint16Array(bin(o.i)),1));const n=g.toNonIndexed();n.computeVertexNormals();const m=new T.Mesh(n,mat);m.castShadow=m.receiveShadow=true;return m};
+{const b=grp('BASE');b.add(solid(OBUDOWA.base.body,std('#e4ded0',{roughness:.72,envMapIntensity:.7})),solid(OBUDOWA.base.ink,std('#6d6a62',{roughness:.8})));
+ const l=grp('LID');l.add(solid(OBUDOWA.lid.body,std('#9fc0ac',{roughness:.7,envMapIntensity:.7})),solid(OBUDOWA.lid.ink,std('#1d3a2b',{roughness:.8})));
+ const st=std('#cfd3d6',{metalness:1,roughness:.28}),dk=std('#2a2d30',{roughness:.6});for(const [x,y] of [[6,28],[6,-28],[121.5,28],[121.5,-28],[242,28],[242,-28]]){const s=new T.Mesh(new T.CylinderGeometry(3,1.5,1.7,28),st);s.position.copy(at(x,y,22.98));const h=new T.Mesh(new T.CylinderGeometry(1.15,1.15,.1,6),dk);h.position.copy(at(x,y,23.84));const p=new T.Mesh(new T.CylinderGeometry(1.5,1.5,6.3,20),st);p.position.copy(at(x,y,19));s.castShadow=p.castShadow=true;l.add(s,h,p)}}
+
+/* złączki WAGO */
+const clear=()=>std('#dfe6ea',{transparent:true,opacity:.5,roughness:.18,envMapIntensity:1.1}),org=std('#f07f22',{roughness:.42}),met=std('#c9b27a',{metalness:1,roughness:.3}),greyp=std('#9aa3aa',{roughness:.5});
+const block=(g,mat,w,h,d,x,y,z,r=.4)=>{const o=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,r),mat);o.position.copy(at(x,y,z));o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const mouth=(g,x,y,z,r=1.9)=>{const o=new T.Mesh(new T.RingGeometry(r,r+.55,28),std('#7d868c',{side:T.DoubleSide,roughness:.5}));o.rotation.y=Math.PI/2;o.position.copy(at(x,y,z));g.add(o)};
+for(const [id,cx,cy] of [['PLUS',24.3,10.45],['MINUS',189.3,-11.4]]){const g=grp(id);block(g,clear(),18.6,7.8,29.9,cx,cy,7.4,.8);block(g,met,2.2,3.4,27,cx+1.5,cy,6.1,.2);block(g,greyp,5,5.6,28.6,cx-6,cy,6.5,.4);
+ for(let i=-2;i<=2;i++){block(g,org,11.4,1.4,4.7,cx+.6,cy+5.6*i,11.25,.35);mouth(g,cx+9.36,cy+5.6*i,7.5)}}
+{const g=grp('SPL');for(let i=0;i<3;i++){const y=-2.6-11.6*i;block(g,clear(),35.5,8.2,8.05,145.8,y,7.6,.8);block(g,met,20,3,2,145.8,y,5.9,.2);for(const s of [-1,1]){block(g,org,11.4,1.4,5,145.8+8.5*s,y,11.7,.35);mouth(g,145.8+17.8*s,y,7.9)}}}
+
+/* oprawki z bezpiecznikami, leżą na boku */
+const lab=(g,s,w,h,x,y,z,c='#fff',z0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),std('#fff',{map:tex(w,h,q=>text(q,s,w/2,h/2,z0||h*.8,c),24),transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.position.copy(at(x,y,z));g.add(m)};
+for(const [id,cx,cy,k,a,col] of [['F1',65.1,-14.5,1,'5','#d69a4e'],['F2',65.1,15.7,-1,'5','#d69a4e'],['F3',98.6,15.7,-1,'1','#3a3d42']]){const g=grp(id),hold=std('#23272b',{roughness:.48}),fuse=std(col,{roughness:.25,transparent:true,opacity:.93});
+ block(g,hold,30,10,9,cx,cy-8.5*k,7,1.4);block(g,hold,28,8,10,cx,cy+.9*k,7,.8);block(g,hold,5.8,8,7.4,cx-11.1,cy+9.2*k,7,.6);block(g,hold,5.8,8,7.4,cx+11.1,cy+9.2*k,7,.6);
+ for(let i=-4;i<=4;i++)block(g,hold,.9,.7,7,cx+i*2.7,cy-8.5*k,12.1,.2);
+ block(g,fuse,15.6,5.2,7.6,cx,cy+9*k,7.2,.5);lab(g,a,5,5.4,cx,cy+9.2*k,9.83,'#fff',5.6);lab(g,a+' A',14,6,cx,cy+.8*k,11.04,'#f4f6f7',5.4)}
+
+/* kable */
+const curve={},wires={};
+for(const k in W){const [c,r,id,p]=W[k];curve[k]=new T.CatmullRomCurve3(p.map(a=>at(...a)),false,'centripetal');
+ const L=curve[k].getLength(),o=new T.Mesh(new T.TubeGeometry(curve[k],Math.ceil(L/1.2),r,16),std(c,{roughness:k[0]=='c'?.6:.42}));o.castShadow=o.receiveShadow=true;const g=grp('_'+k);g.userData.id=id;g.userData.wire=k;g.add(o);wires[k]=g;
+ if(k[0]=='c'){const e=k=='cIn'?1:0,q=curve[k].getPoint(e),cap=new T.Mesh(new T.CircleGeometry(r,24),std('#aeb4b9',{side:T.DoubleSide}));cap.position.copy(q);cap.rotation.y=Math.PI/2;g.add(cap)}}
+/* opaski kablowe na mostkach */
+{const z=std('#f2f2ee',{roughness:.5}),g=grp('BASE');const tie=(x,y,r,z0)=>{const o=new T.Mesh(new T.TorusGeometry(r+.35,.7,10,40),z);o.scale.set(1,1,1.7);o.rotation.y=Math.PI/2;o.position.copy(at(x,y,z0));o.castShadow=true;g.add(o)};tie(8,-14,4.6,11.2);tie(240,-16.5,3.7,10.2);tie(240,-4.5,3.7,10.2);tie(240,18.5,2.9,9.45)}
+
+/* przygaszanie */
+const fades=[];for(const key in O)O[key].traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();fades.push({m,key,b:m.material.opacity,tr:m.material.transparent,cs:m.castShadow,o:1,to:1})});
+function apply(f){const a=f.m.material,t=f.tr||f.o<.995;if(a.transparent!==t){a.transparent=t;a.needsUpdate=true}a.opacity=f.o*f.b;a.depthWrite=f.o>.6&&f.b>.6;f.m.castShadow=f.cs&&f.o>.6;f.m.visible=f.o>.01}
+fades.forEach(apply);
+
+/* kropki prądu */
+const dots=new T.InstancedMesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({toneMapped:false,transparent:true,depthTest:false}),420);dots.frustumCulled=false;dots.renderOrder=9;dots.count=0;boxG.add(dots);
+const path=ch=>{const v=[];for(const n of ch){const k=n.replace('-',''),c=curve[k],p=c.getSpacedPoints(Math.ceil(c.getLength()/2));if(n[0]=='-')p.reverse();v.push(...p)}const s=[0];for(let i=1;i<v.length;i++)s.push(s[i-1]+v[i].distanceTo(v[i-1]));return{v,s,len:s.at(-1)}};
+const M=new T.Matrix4(),V=new T.Vector3(),Q=new T.Quaternion(),S=new T.Vector3();let chains=[];
+function flow(t){let n=0;for(const c of chains){let i=1;const gap=11;for(let d=(calm?0:t*34)%gap;d<c.len&&n<420;d+=gap){while(i<c.s.length-1&&c.s[i]<d)i++;V.lerpVectors(c.v[i-1],c.v[i],Math.min(1,(d-c.s[i-1])/((c.s[i]-c.s[i-1])||1)));dots.setMatrixAt(n++,M.compose(V,Q,S.setScalar(1.55)))}}dots.count=n;dots.instanceMatrix.needsUpdate=true}
+
+/* ---------- stan ---------- */
+let part=null,route=null,mode='otw',lid=1,lidTo=1,boom=0,boomTo=0,shot=null,need=60;
+const dirty=(n=60)=>{need=Math.max(need,n)},tags={},small=()=>view.clientWidth<620;
+const SHORT={PLUS:'Wspólny plus',F1:'Bezpiecznik 1: 5 A',F2:'Bezpiecznik 2: 5 A',F3:'Płytka: 1 A',SPL:'Złączki',PCB:'Płytka z ESP32',MINUS:'Wspólny minus',IN:'Od zasilacza 24 V',K1:'1: początek paska',K2:'2: drugi punkt',KD:'Dane: początek paska',LID:'Pokrywa',BASE:'Dolna część'};
+for(const id in PARTS){const e=document.createElement('div');e.textContent=SHORT[id];$('tags').append(e);tags[id]=e}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function paint(){const r=ROUTES[route];
+ for(const f of fades){const w=O[f.key].userData.wire,id=O[f.key].userData.id;let v=1;
+  if(id=='LID')v=mode=='gora'||(mode!='zam'&&(r||(part&&part!='LID')))?0:1;
+  else if(r)v=w?(r.w.includes(w)?1:.1):id=='BASE'?1:r.parts.includes(id)?1:.16;
+  else if(part&&part!='BASE'&&part!='LID')v=id==part?1:id=='BASE'?1:.18;
+  if(mode=='rozloz'&&w)v=0;if(mode=='zam'&&id!='LID'&&id!='BASE'&&!(w&&w[0]=='c'))v=1;f.to=v}
+ chains=r?r.ch.map(path):[];dots.count=0;if(r)dots.material.color.set(r.c);
+ const p=PARTS[part];$('note').innerHTML=r?`<h2>${esc(r.h)}</h2><p>${esc(r.d)}</p><p class="do">${esc(r.e)}</p>`:p?`<h2>${esc(p.n)}</h2><p>${esc(p.m)}. ${esc(p.d)}</p><p class="do">${esc(p.do)}</p>`:HELLO;
+ document.querySelectorAll('[data-part]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.part===part);b.classList.toggle('on',!!r&&r.parts.includes(b.dataset.part))});
+ document.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.route===route));
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
+ for(const id in tags)tags[id].className=(r?r.parts.includes(id):id==part)?'hot':'';dirty()}
+const DIR={trasa:[-.05,.36],otw:[-.17,.64],gora:[0,.012],zam:[-.38,.86],rozloz:[-.3,.98]};
+function aim(m,now){const a=cam.aspect,wide=innerWidth>900,tall=a<.8,[th,ph]=DIR[m],span=m=='zam'?330:tall?330:372,dist=Math.max(span/2/Math.tan(cam.fov*Math.PI/360)/a,m=='rozloz'?470:430);
+ const to=new T.Vector3().setFromSphericalCoords(dist,ph,th),tg=new T.Vector3(m=='zam'?4:10,m=='rozloz'?40:4,m=='otw'?(wide?-14:-28):wide?14:-6);to.add(tg);
+ if(now||calm){cam.position.copy(to);ctl.target.copy(tg);shot=null}else shot={a:cam.position.clone(),b:to,c:ctl.target.clone(),d:tg,t:0};dirty()}
+function go(m){mode=m;lidTo=m=='zam'||m=='gora'?0:m=='rozloz'?2:1;boomTo=m=='rozloz'?1:0;aim(m)}
+function setView(m){if(m=='zam'||m=='rozloz')route=null;if(m=='zam')part=null;go(m);paint()}
+function setRoute(k){route=route===k?null:k;part=null;if(route){if(mode!='gora'&&mode!='trasa')go('trasa')}else if(mode=='trasa')go('otw');paint()}
+function setPart(k){part=part===k?null:k;route=null;if(mode=='trasa')go('otw');if(part&&k!='LID'&&k!='BASE'&&(mode=='zam'||mode=='rozloz'&&!LIFT[k]))go('otw');if(part=='LID'&&mode=='gora')go('otw');paint()}
+$('routes').innerHTML=Object.entries(ROUTES).map(([k,r])=>`<button data-route="${k}" style="--c:${r.c}"><i></i>${r.b}</button>`).join('');
+$('views').innerHTML=Object.entries(VIEWS).map(([k,n])=>`<button data-view="${k}">${n}</button>`).join('');
+$('list').innerHTML=Object.entries(PARTS).map(([k,p])=>`<li><button data-part="${k}" style="--c:${p.c}"><i></i><span><b>${esc(p.n)}</b><span>${esc(p.t)}</span></span></button></li>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;d.view?setView(d.view):d.route?setRoute(d.route):d.part&&setPart(d.part)});
+document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if(route)setRoute(route);else if(part)setPart(part)});
+const ray=new T.Raycaster(),pick=e=>{const b=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);let o=ray.intersectObjects(Object.values(O),true).find(h=>h.object.visible&&h.object.material.opacity>.12)?.object;while(o&&!(o.parent===boxG))o=o.parent;return o?.userData.id};
+let down;canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];shot=null});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const id=pick(e);if(id&&id!='BASE'||id=='BASE'&&!part&&!route)setPart(id);else if(route)setRoute(route);else if(part)setPart(part)});
+canvas.addEventListener('pointermove',e=>{if(!e.buttons)canvas.style.cursor=pick(e)?'pointer':''});
+ctl.addEventListener('change',()=>dirty());
+function label(){const r=ROUTES[route],on=[],sm=small();
+ for(const id in tags){let show=r?r.parts.includes(id)&&(!sm||id[0]=='K'||id=='IN'):part?part==id:!sm&&id!='BASE'&&id!='LID';
+  if(mode=='zam')show=show&&!!{IN:1,K1:1,K2:1,KD:1,LID:part=='LID',BASE:part=='BASE'}[id];if(mode=='rozloz'&&(id=='IN'||id[0]=='K'))show=false;if(id=='LID'&&mode=='gora')show=false;
+  tags[id].style.display=show?'':'none';if(!show)continue;V.copy(at(...PARTS[id].at));V.y+=boom*(LIFT[id]||0);if(id=='LID'){V.set(0,24,0);O.LID.localToWorld(V)}V.project(cam);on.push([tags[id],(V.x+1)/2*view.clientWidth,(1-V.y)/2*view.clientHeight])}
+ const done=[];for(const [e,x0,y0] of on.sort((a,b)=>b[2]-a[2])){const w=(e.w??=e.offsetWidth||100),H=26,x=Math.min(view.clientWidth-w/2-6,Math.max(w/2+6,x0));let y=y0-20;for(let k=0;k<20;k++){const c=done.find(d=>Math.abs(d.x-x)<(d.w+w)/2+5&&Math.abs(d.y-y)<H+5);if(!c)break;y=c.y-H-6}
+  done.push({x,y,w});e.style.setProperty('--h',Math.max(0,y0-y)+'px');e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}}
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();aim(mode,true);dirty()}
+const ro=new ResizeObserver(size);ro.observe(view);
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;let last=0;
+// 0 zamknięta, 1 odłożona za pudełkiem, 2 uniesiona
+const LP=[[0,0,0],[0,38,-84],[0,92,0]],LR=[0,.95,0];
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.12,(now-last)/1000);last=now;if(need<=0&&!(chains.length&&!calm))return;need--;
+ const step=(a,b,s)=>calm?b:Math.abs(b-a)<.002?b:a+(b-a)*(1-Math.exp(-dt*s));
+ for(const f of fades)if(f.o!==f.to){f.o=step(f.o,f.to,9);apply(f);dirty(3)}
+ if(boom!==boomTo){boom=step(boom,boomTo,5);dirty(3)}for(const k in LIFT)O[k].position.y=boom*LIFT[k];
+ if(lid!==lidTo){lid=step(lid,lidTo,5);dirty(3)}{const i=Math.min(1,Math.floor(lid)),k=lid-i,p=O.LID.position;p.set(0,LP[i][1]+(LP[i+1][1]-LP[i][1])*k,LP[i][2]+(LP[i+1][2]-LP[i][2])*k);O.LID.rotation.x=LR[i]+(LR[i+1]-LR[i])*k}
+ if(shot){shot.t=Math.min(1,shot.t+dt/.9);const k=ease(shot.t);cam.position.lerpVectors(shot.a,shot.b,k);ctl.target.lerpVectors(shot.c,shot.d,k);if(shot.t==1)shot=null;dirty(3)}
+ ctl.update();boxG.updateMatrixWorld();if(chains.length)flow(now/1000);R.render(scene,cam);label()}
+$('load').remove();size();paint();
+window.__viz={T,W,O,curve,at};
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>
